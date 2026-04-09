@@ -6,7 +6,7 @@ import Database from "better-sqlite3";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
-import { createApp, createUiConfigReader } from "../../src/server/app";
+import { closeApp, createApp, createUiConfigReader } from "../../src/server/app";
 import {
   createHarness,
   readOfficialThread,
@@ -14,6 +14,8 @@ import {
   seedSession,
   type TestHarness,
 } from "./support";
+
+const apps: Array<ReturnType<typeof createApp>> = [];
 
 describe("createApp", () => {
   let harness: TestHarness;
@@ -23,6 +25,9 @@ describe("createApp", () => {
   });
 
   afterEach(async () => {
+    while (apps.length > 0) {
+      closeApp(apps.pop()!);
+    }
     await harness.cleanup();
   });
 
@@ -35,7 +40,7 @@ describe("createApp", () => {
       latestAgentMessage: "列表已经准备好。",
     });
 
-    const app = createApp({
+    const app = rememberApp({
       codexHome: harness.codexHome,
       managerHome: harness.managerHome,
     });
@@ -48,7 +53,7 @@ describe("createApp", () => {
   });
 
   test("returns ui-config with the resolved global language", async () => {
-    const app = createApp({
+    const app = rememberApp({
       codexHome: harness.codexHome,
       managerHome: harness.managerHome,
       readUiConfig: () => ({ language: "zh" }),
@@ -69,7 +74,7 @@ describe("createApp", () => {
       latestAgentMessage: "已经恢复。",
     });
 
-    const app = createApp({
+    const app = rememberApp({
       codexHome: harness.codexHome,
       managerHome: harness.managerHome,
     });
@@ -86,7 +91,7 @@ describe("createApp", () => {
       .expect(200);
 
     expect(response.body.resumeCommand).toBe(
-      `codex resume http-restore -C ${projectDir}`,
+      buildExpectedResumeCommand("http-restore", projectDir),
     );
     expect(response.body.record.status).toBe("active");
   });
@@ -100,7 +105,7 @@ describe("createApp", () => {
       latestAgentMessage: "接口应该返回结构化错误细节。",
     });
 
-    const app = createApp({
+    const app = rememberApp({
       codexHome: harness.codexHome,
       managerHome: harness.managerHome,
     });
@@ -156,7 +161,7 @@ describe("createApp", () => {
       })),
     });
 
-    const app = createApp({
+    const app = rememberApp({
       codexHome: harness.codexHome,
       managerHome: harness.managerHome,
     });
@@ -185,7 +190,7 @@ describe("createApp", () => {
   });
 
   test("returns structured details for unknown sessions over HTTP", async () => {
-    const app = createApp({
+    const app = rememberApp({
       codexHome: harness.codexHome,
       managerHome: harness.managerHome,
     });
@@ -204,7 +209,7 @@ describe("createApp", () => {
     const missingManagerHome = path.join(harness.codexHome, "..", "brand-new-manager-home");
 
     expect(() =>
-      createApp({
+      rememberApp({
         codexHome: harness.codexHome,
         managerHome: missingManagerHome,
       }),
@@ -227,7 +232,7 @@ describe("createApp", () => {
       latestAgentMessage: "B 已经准备好了。",
     });
 
-    const app = createApp({
+    const app = rememberApp({
       codexHome: harness.codexHome,
       managerHome: harness.managerHome,
     });
@@ -268,7 +273,7 @@ describe("createApp", () => {
       registerSessionIndex: false,
     });
 
-    const app = createApp({
+    const app = rememberApp({
       codexHome: harness.codexHome,
       managerHome: harness.managerHome,
     });
@@ -300,7 +305,7 @@ describe("createApp", () => {
       latestAgentMessage: "我会检查目录。",
     });
 
-    const app = createApp({
+    const app = rememberApp({
       codexHome: harness.codexHome,
       managerHome: harness.managerHome,
     });
@@ -332,7 +337,7 @@ describe("createApp", () => {
       latestAgentMessage: "我会检查目标。",
     });
 
-    const app = createApp({
+    const app = rememberApp({
       codexHome: harness.codexHome,
       managerHome: harness.managerHome,
     });
@@ -364,13 +369,17 @@ describe("createApp", () => {
       latestAgentMessage: "我会检查权限。",
     });
 
-    const app = createApp({
+    const app = rememberApp({
       codexHome: harness.codexHome,
       managerHome: harness.managerHome,
     });
 
     await request(app).post("/api/sessions/rescan").send({}).expect(200);
     await chmod(lockedDir, 0o000);
+
+    if (process.platform === "win32") {
+      return;
+    }
 
     try {
       const response = await request(app)
@@ -399,7 +408,7 @@ describe("createApp", () => {
       latestAgentMessage: "非法值不应该被吞掉。",
     });
 
-    const app = createApp({
+    const app = rememberApp({
       codexHome: harness.codexHome,
       managerHome: harness.managerHome,
     });
@@ -466,6 +475,29 @@ describe("createUiConfigReader", () => {
     }
   });
 });
+
+function rememberApp(config: Parameters<typeof createApp>[0]) {
+  const app = createApp(config);
+  apps.push(app);
+  return app;
+}
+
+function buildExpectedResumeCommand(sessionId: string, targetCwd?: string) {
+  if (!targetCwd) {
+    return `codex resume ${sessionId}`;
+  }
+
+  const needsQuotes = process.platform === "win32"
+    ? /[\s"]/u.test(targetCwd)
+    : /[\s'"]/u.test(targetCwd);
+  const quoted = !needsQuotes
+    ? targetCwd
+    : process.platform === "win32"
+      ? `"${targetCwd.replaceAll('"', '""')}"`
+      : `'${targetCwd.replaceAll("'", `'\\''`)}'`;
+
+  return `codex resume ${sessionId} -C ${quoted}`;
+}
 
 function restoreEnv(key: string, value: string | undefined) {
   if (value === undefined) {

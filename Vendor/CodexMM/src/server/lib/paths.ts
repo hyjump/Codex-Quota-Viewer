@@ -75,7 +75,18 @@ export function sessionSnapshotPath(snapshotRoot: string, sessionId: string) {
   return path.join(snapshotRoot, `${sessionId}.jsonl`);
 }
 
-export function shellQuote(value: string): string {
+export function shellQuote(
+  value: string,
+  platform: NodeJS.Platform = process.platform,
+): string {
+  if (platform === "win32") {
+    if (/^[\w./:\\-]+$/.test(value)) {
+      return value;
+    }
+
+    return `"${value.replaceAll('"', '""')}"`;
+  }
+
   if (/^[\w./:@-]+$/.test(value)) {
     return value;
   }

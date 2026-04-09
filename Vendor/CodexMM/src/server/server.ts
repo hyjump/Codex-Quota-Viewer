@@ -1,6 +1,6 @@
 import type http from "node:http";
 
-import { createApp, createUiConfigReader } from "./app";
+import { closeApp, createApp, createUiConfigReader } from "./app";
 import { mountClientAssets } from "./static-client";
 
 type StartServerConfig = {
@@ -24,6 +24,9 @@ export async function startServer(
   return new Promise((resolve, reject) => {
     const server = app.listen(config.port, "127.0.0.1", () => {
       resolve(server);
+    });
+    server.once("close", () => {
+      closeApp(app);
     });
     server.once("error", reject);
   });

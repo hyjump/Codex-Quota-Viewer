@@ -1,0 +1,220 @@
+:root {
+  color-scheme: light;
+  --bg: #efe3cb;
+  --panel: rgba(255, 250, 241, 0.88);
+  --panel-strong: #fffaf0;
+  --ink: #1e2a26;
+  --muted: #6e6356;
+  --line: rgba(40, 52, 46, 0.12);
+  --brand: #14342b;
+  --brand-soft: #2d6c58;
+  --danger: #8c3b2d;
+  --shadow: 0 18px 45px rgba(29, 42, 38, 0.12);
+  font-family: "Bahnschrift", "Segoe UI Variable", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(20, 52, 43, 0.18), transparent 35%),
+    radial-gradient(circle at bottom right, rgba(125, 75, 51, 0.16), transparent 30%),
+    linear-gradient(180deg, #f4ead7 0%, #efe3cb 100%);
+  color: var(--ink);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.72rem 1.1rem;
+  background: var(--brand);
+  color: #f8f0df;
+  cursor: pointer;
+  transition: transform 140ms ease, opacity 140ms ease, background 140ms ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+
+button.secondary {
+  background: rgba(20, 52, 43, 0.1);
+  color: var(--ink);
+}
+
+button.danger {
+  background: rgba(140, 59, 45, 0.14);
+  color: var(--danger);
+}
+
+input,
+select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.8rem 0.95rem;
+  background: var(--panel-strong);
+  color: var(--ink);
+}
+
+.shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  display: grid;
+  gap: 1.2rem;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 1.3rem 1.4rem;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.hero h1,
+.panel h2,
+.account-card h3 {
+  margin: 0;
+}
+
+.eyebrow {
+  margin: 0 0 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  color: var(--brand-soft);
+}
+
+.lede {
+  margin: 0.7rem 0 0;
+  max-width: 760px;
+  color: var(--muted);
+}
+
+.hero-actions,
+.stack-actions,
+.card-actions {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.form-grid {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.form-grid label {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.checkbox {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.checkbox input {
+  width: auto;
+}
+
+.meta {
+  color: var(--muted);
+  margin: 0;
+}
+
+.account-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+}
+
+.account-card {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 1rem;
+  background: rgba(255, 248, 236, 0.92);
+}
+
+.account-card.current {
+  border-color: rgba(45, 108, 88, 0.35);
+  background: linear-gradient(180deg, rgba(225, 243, 235, 0.92), rgba(255, 248, 236, 0.92));
+}
+
+.account-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.pill {
+  align-self: flex-start;
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  background: rgba(20, 52, 43, 0.1);
+  color: var(--brand);
+  font-size: 0.82rem;
+}
+
+.quota-line {
+  margin: 0.9rem 0 1rem;
+  font-weight: 600;
+}
+
+.operation {
+  border-left: 8px solid var(--brand-soft);
+}
+
+.operation.failed {
+  border-left-color: var(--danger);
+}
+
+.device-code strong {
+  margin-left: 0.45rem;
+}
+
+@media (max-width: 900px) {
+  .shell {
+    padding: 1rem;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    flex-direction: column;
+  }
+}

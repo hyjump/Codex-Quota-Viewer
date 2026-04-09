@@ -15,6 +15,18 @@ Codex Quota Viewer 是一个原生 macOS 菜单栏应用。它把 Codex 用户�
 你不用自己去翻 `~/.codex`，也不用手动改 `auth.json`、`config.toml`，更不用为了
 看会话再单独装一套 Session Manager。打开菜单栏图标，大多数日常操作都能直接做。
 
+## Fork 说明
+
+这个 fork 保留了原来的 Swift/macOS 应用和打包流程，同时新增了一套放在
+`WindowsApp/` 下的 Electron Windows 托盘客户端。
+
+- 上游原项目仍然是原生 macOS 菜单栏实现。
+- 这个 fork 里的 Windows 客户端读取和操作的是原生 Windows 的
+  `%USERPROFILE%\.codex`。
+- Windows 端当前优先提供便携版可执行文件。
+- 除非某一节明确写了 Windows，否则下面的版本说明和产品描述仍然主要对应原来的
+  macOS 应用。
+
 ## 1.0.0 版能做什么
 
 - 查看当前 Codex 账号，并直接看到 `5h` / `1w` 剩余额度。
@@ -198,14 +210,25 @@ Codex Quota Viewer 是一个原生 macOS 菜单栏应用。它把 Codex 用户�
 
 ## 系统要求
 
+### macOS
+
 - macOS 13 或更高版本
 - 本机可用的 Codex 安装：
   `Codex.app` 在 `/Applications`，或者 shell `PATH` 中有 `codex`
 - 已登录的 Codex 配置：`~/.codex/auth.json`
 
+### Windows（本 fork）
+
+- Windows 10 或更高版本
+- 已安装原生 Windows 版 Codex，或者 `PATH` 中能找到 `codex.exe`
+- `%USERPROFILE%\.codex\auth.json` 中已有可用的原生 Windows 登录状态
+- 当前只支持原生 Windows `.codex`，不包含 WSL 里的运行时数据
+
 ## 从源码构建
 
-如果你要构建完整的打包应用：
+### macOS 应用
+
+如果你要构建完整的 macOS 打包应用：
 
 ```bash
 ./scripts/build-app.sh
@@ -227,6 +250,31 @@ swift build -c release --product CodexQuotaViewer
 
 ```bash
 ./scripts/verify-all.sh
+```
+
+### Windows 托盘客户端（本 fork）
+
+如果你想构建 Windows Electron 客户端：
+
+```bash
+cd WindowsApp
+npm install
+npm run dist:win
+```
+
+输出位置：
+
+```text
+WindowsApp/release/Codex Quota Viewer-portable-<version>.exe
+```
+
+如果你只想跑 Windows 端测试和构建：
+
+```bash
+cd WindowsApp
+npm test
+npx tsc --noEmit
+npm run build
 ```
 
 ## 故障排查
@@ -265,13 +313,21 @@ swift build -c release --product CodexQuotaViewer
 
 ## 分发说明
 
-打包后的 `.app` 内已经包含：
+原始 macOS `.app` 打包产物里已经包含：
 
 - 原生 Swift 菜单栏应用
 - 内置 Session Manager 的应用文件
 - 供 Session Manager 使用的私有 Node runtime
 
 所以最终分发单位就是这个 `.app`。普通用户不需要再去单独准备一套 Web 端会话管理器环境。
+
+这个 fork 另外还有一条 Windows 打包链路，位于 `WindowsApp/`：
+
+- Electron Windows 托盘客户端
+- 内置 Session Manager 的应用文件
+- 供 Session Manager 使用的私有 Node runtime
+
+当前 Windows 打包产物是便携版 `.exe`。
 
 ## 致谢
 

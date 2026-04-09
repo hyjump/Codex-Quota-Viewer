@@ -18,6 +18,18 @@ through `~/.codex`, editing config files, or opening a terminal. The packaged
 app also includes the Session Manager, so end users do not need a separate
 CodexMM checkout or a manual Node setup.
 
+## Fork Note
+
+This fork keeps the original Swift/macOS app and packaging flow intact, and
+adds a separate Electron-based Windows tray client under `WindowsApp/`.
+
+- The upstream app remains the native macOS menu bar implementation.
+- The Windows client in this fork targets native Windows Codex data in
+  `%USERPROFILE%\.codex`.
+- The Windows packaging flow currently ships first as a portable executable.
+- Unless a section explicitly calls out Windows, the release notes and product
+  description below still refer to the original macOS app.
+
 ## What 1.0.0 Gives You
 
 - Check the current Codex account and see remaining `5h` and `1w` quota at a
@@ -222,14 +234,28 @@ The screenshots in this repository are privacy-safe examples.
 
 ## Requirements
 
+### macOS
+
 - macOS 13 or later
 - A local Codex installation:
   `Codex.app` in `/Applications`, or a `codex` executable available in `PATH`
 - A signed-in Codex profile in `~/.codex/auth.json`
 
+### Windows (this fork)
+
+- Windows 10 or later
+- A native Windows Codex installation, or a `codex.exe` executable available in
+  `PATH`
+- A signed-in native Windows Codex profile in
+  `%USERPROFILE%\.codex\auth.json`
+- This fork currently targets native Windows `.codex`; WSL-backed runtime data
+  is not included in scope
+
 ## Build From Source
 
-If you want the full packaged app:
+### macOS app
+
+If you want the full packaged macOS app:
 
 ```bash
 ./scripts/build-app.sh
@@ -251,6 +277,31 @@ If you want the project verification suite:
 
 ```bash
 ./scripts/verify-all.sh
+```
+
+### Windows tray client (this fork)
+
+If you want the Windows Electron client:
+
+```bash
+cd WindowsApp
+npm install
+npm run dist:win
+```
+
+Output:
+
+```text
+WindowsApp/release/Codex Quota Viewer-portable-<version>.exe
+```
+
+If you only want the Windows verification/build flow:
+
+```bash
+cd WindowsApp
+npm test
+npx tsc --noEmit
+npm run build
 ```
 
 ## Troubleshooting
@@ -288,7 +339,7 @@ and try again.
 
 ## Distribution Notes
 
-The app bundle contains:
+The original macOS app bundle contains:
 
 - the native Swift menu bar app
 - the bundled Session Manager app files
@@ -296,6 +347,14 @@ The app bundle contains:
 
 That means the packaged `.app` is the product you distribute. End users do not
 need a second checkout of the web session manager.
+
+In this fork there is also a Windows packaging track under `WindowsApp/`:
+
+- the Electron-based Windows tray client
+- the bundled Session Manager app files
+- a private Node runtime used by the bundled Session Manager
+
+That Windows packaging flow currently produces a portable `.exe`.
 
 ## Thanks
 

@@ -194,7 +194,16 @@ export function createApp(config: AppConfig) {
     } satisfies ApiErrorResponse);
   });
 
+  app.locals.closeManager = () => {
+    manager.close();
+  };
+
   return app;
+}
+
+export function closeApp(app: express.Express) {
+  const closeManager = (app.locals as { closeManager?: () => void }).closeManager;
+  closeManager?.();
 }
 
 export function createUiConfigReader(): () => UiConfigResponse {

@@ -49,7 +49,7 @@ export async function createHarness(): Promise<TestHarness> {
   return {
     codexHome,
     managerHome,
-    cleanup: async () => rm(root, { recursive: true, force: true }),
+    cleanup: async () => removeDirectoryWithRetry(root),
   };
 }
 
@@ -368,4 +368,39 @@ function upsertOfficialThread(
     firstUserMessage: thread.firstUserMessage,
   });
   db.close();
+}
+
+async function removeDirectoryWithRetry(root: string) {
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    try {
+      await rm(root, {
+        recursive: true,
+        force: true,
+        maxRetries: 12,
+        retryDelay: 100,
+      });
+      return;
+    } catch (error) {
+      lastError = error;
+      if (!isRetryableFsError(error) || attempt === 11) {
+        throw error;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 100 * (attempt + 1)));
+    }
+  }
+
+  throw lastError;
+}
+
+function isRetryableFsError(error: unknown) {
+  return (
+    error instanceof Error &&
+    "code" in error &&
+    ((error as Error & { code?: unknown }).code === "EBUSY" ||
+      (error as Error & { code?: unknown }).code === "EPERM" ||
+      (error as Error & { code?: unknown }).code === "ENOTEMPTY")
+  );
 }

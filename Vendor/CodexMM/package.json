@@ -8,7 +8,7 @@
     "build": "npm run build:client && npm run build:server",
     "build:client": "vite build",
     "build:server": "tsup src/server/index.ts --format esm --platform node --target node22 --out-dir dist/server --clean",
-    "start": "NODE_ENV=production node dist/server/index.js",
+    "start": "node dist/server/index.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "npm run test:server && npm run test:client",

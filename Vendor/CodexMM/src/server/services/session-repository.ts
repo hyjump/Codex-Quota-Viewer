@@ -50,6 +50,10 @@ export class SessionRepository {
     this.ensureSchema();
   }
 
+  close() {
+    this.db.close();
+  }
+
   replaceCatalog(entries: CatalogSessionEntry[]) {
     const existingById = this.readAllSessionRows();
     const indexedAt = new Date().toISOString();

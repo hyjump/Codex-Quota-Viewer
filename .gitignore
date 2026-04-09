@@ -4,6 +4,11 @@ dist/
 .swiftpm/
 Vendor/CodexMM/node_modules/
 Vendor/CodexMM/dist/
+WindowsApp/node_modules/
+WindowsApp/dist/
+WindowsApp/dist-electron/
+WindowsApp/release/
+WindowsApp/bundle/
 docs/*
 !docs/images/
 docs/images/*

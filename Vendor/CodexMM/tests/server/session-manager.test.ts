@@ -31,6 +31,7 @@ describe("SessionManager", () => {
   });
 
   afterEach(async () => {
+    manager.close();
     await harness.cleanup();
   });
 
@@ -302,7 +303,7 @@ describe("SessionManager", () => {
     await expect(access(filePath)).resolves.toBeUndefined();
     expect(restored.record.status).toBe("active");
     expect(restored.resumeCommand).toBe(
-      `codex resume session-restore -C ${projectDir}`,
+      buildExpectedResumeCommand("session-restore", projectDir),
     );
     expect(readOfficialThread(harness.codexHome, "session-restore")).toMatchObject({
       id: "session-restore",
@@ -557,7 +558,7 @@ describe("SessionManager", () => {
     expect(restored.record.status).toBe("active");
     expect(restored.record.cwd).toBe("/work/active");
     expect(restored.resumeCommand).toBe(
-      `codex resume session-active-resume -C ${projectDir}`,
+      buildExpectedResumeCommand("session-active-resume", projectDir),
     );
   });
 
@@ -625,7 +626,11 @@ describe("SessionManager", () => {
     });
 
     await expect(readFile(deleted.snapshotPath!, "utf8")).resolves.toContain("\"cwd\":\"/work/original-snapshot\"");
-    await expect(readFile(filePath, "utf8")).resolves.toContain(`"cwd":"${projectDir}"`);
+    const restoredContent = await readFile(filePath, "utf8");
+    const restoredMeta = JSON.parse(restoredContent.split("\n")[0] ?? "{}") as {
+      payload?: { cwd?: unknown };
+    };
+    expect(restoredMeta.payload?.cwd).toBe(projectDir);
   });
 
   test("rejects unsupported restore modes instead of silently normalizing them", async () => {
@@ -1078,4 +1083,21 @@ async function rewriteFirstUserMessage(filePath: string, nextMessage: string) {
     .join("\n");
 
   await writeFile(filePath, nextContent);
+}
+
+function buildExpectedResumeCommand(sessionId: string, targetCwd?: string) {
+  if (!targetCwd) {
+    return `codex resume ${sessionId}`;
+  }
+
+  const needsQuotes = process.platform === "win32"
+    ? /[\s"]/u.test(targetCwd)
+    : /[\s'"]/u.test(targetCwd);
+  const quoted = !needsQuotes
+    ? targetCwd
+    : process.platform === "win32"
+      ? `"${targetCwd.replaceAll('"', '""')}"`
+      : `'${targetCwd.replaceAll("'", `'\\''`)}'`;
+
+  return `codex resume ${sessionId} -C ${quoted}`;
 }

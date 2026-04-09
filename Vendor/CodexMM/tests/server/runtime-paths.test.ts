@@ -15,7 +15,7 @@ describe("resolveClientDistPath", () => {
       "/tmp/project",
     );
 
-    expect(resolved).toBe("/tmp/custom-client");
+    expect(resolved).toBe(path.resolve("/tmp/custom-client"));
   });
 
   test("resolves bundled dist/client relative to the built server entry", () => {
@@ -25,7 +25,7 @@ describe("resolveClientDistPath", () => {
       "/tmp/project",
     );
 
-    expect(resolved).toBe("/tmp/SessionManager/App/dist/client");
+    expect(resolved).toBe(path.resolve("/tmp/SessionManager/App/dist/client"));
   });
 
   test("falls back to the project dist/client directory during source development", () => {
@@ -35,6 +35,6 @@ describe("resolveClientDistPath", () => {
       "/tmp/project",
     );
 
-    expect(resolved).toBe(path.join("/tmp/project", "dist", "client"));
+    expect(resolved).toBe(path.resolve("/tmp/project", "dist", "client"));
   });
 });

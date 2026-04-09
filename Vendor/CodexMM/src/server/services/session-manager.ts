@@ -708,6 +708,7 @@ export function createSessionManager(config: ManagerConfig) {
     batchRestoreSessions,
     batchPurgeSessions,
     repairOfficialThreads,
+    close,
   };
 
   function enqueueMutation<T>(task: () => Promise<T>) {
@@ -724,6 +725,11 @@ export function createSessionManager(config: ManagerConfig) {
     await mkdir(roots.archiveRoot, { recursive: true });
     await mkdir(roots.snapshotRoot, { recursive: true });
     await mkdir(config.managerHome, { recursive: true });
+  }
+
+  function close() {
+    repository.close();
+    officialThreads.close();
   }
 
   function requireSession(id: string) {

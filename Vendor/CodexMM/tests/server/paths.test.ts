@@ -18,9 +18,9 @@ describe("ensureInsidePath", () => {
       expect(error).toMatchObject({
         code: "path_outside_managed_root",
         details: {
-          managedRoot: root,
+          managedRoot: path.resolve(root),
           candidatePath: candidate,
-          resolvedCandidatePath: candidate,
+          resolvedCandidatePath: path.resolve(candidate),
         },
       } satisfies Partial<AppError & { details: unknown }>);
       expect((error as AppError).message).toBe(

@@ -1,14 +1,20 @@
+import os from "node:os";
 import path from "node:path";
 
 import { resolveClientDistPath } from "./runtime-paths";
 import { startServer } from "./server";
 
 const port = Number(process.env.PORT ?? 4318);
-const codexHome = process.env.CODEX_HOME ?? path.join(process.env.HOME ?? "", ".codex");
+const homeDirectory = os.homedir();
+const codexHome = process.env.CODEX_HOME ?? path.join(homeDirectory, ".codex");
 const managerHome =
   process.env.CODEX_MANAGER_HOME ??
-  path.join(process.env.HOME ?? "", ".codex-session-manager");
+  path.join(homeDirectory, ".codex-session-manager");
 const clientDistPath = resolveClientDistPath();
+
+if (!process.env.NODE_ENV) {
+  process.env.NODE_ENV = "production";
+}
 
 void startServer({
   port,

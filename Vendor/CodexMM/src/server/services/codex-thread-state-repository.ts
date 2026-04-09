@@ -237,6 +237,10 @@ export class CodexThreadStateRepository {
     const result = this.db.prepare("delete from threads where id = ?").run(threadId);
     return result.changes > 0;
   }
+
+  close() {
+    this.db?.close();
+  }
 }
 
 type ThreadRow = {

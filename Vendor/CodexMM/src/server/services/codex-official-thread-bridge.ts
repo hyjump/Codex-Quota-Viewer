@@ -139,6 +139,10 @@ export class CodexOfficialThreadBridge {
     };
   }
 
+  close() {
+    this.threads.close();
+  }
+
   private async buildThreadUpsert(
     record: SessionRecord,
     desired: DesiredProjection,
